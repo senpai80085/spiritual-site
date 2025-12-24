@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    command: sh -c "python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000"
+    volumes:
+      - .:/app
+      - logs_data:/app/logs
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      - SECRET_KEY=prod-secret-key-change-in-production
+      - DEBUG=False
+      - ALLOWED_HOSTS=*
+      - DB_NAME=spiritual_store
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_HOST=db
+      - RAZORPAY_KEY_ID=rzp_test_Rv3fmhLoj5YZn2
+      - RAZORPAY_KEY_SECRET=mnk9dRYZOj7pylv1arMdvkT6
+      - PAYMENT_PROVIDER_CLASS=apps.payments.providers.RazorpayProvider
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health/" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  db:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=spiritual_store
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+
+volumes:
+  postgres_data:
+  logs_data:

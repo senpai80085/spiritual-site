@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders{% endblock %}
+
+{% block content %}
+<h1>My Orders</h1>
+{% if orders %}
+<table class="order-table">
+    <tr>
+        <th>Order ID</th>
+        <th>Date</th>
+        <th>Status</th>
+        <th>Total</th>
+    </tr>
+    {% for order in orders %}
+    <tr>
+        <td>#{{ order.id }}</td>
+        <td>{{ order.created_at|date:"M d, Y" }}</td>
+        <td>{{ order.get_status_display }}</td>
+        <td>₹{{ order.total_amount }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No orders yet.</p>
+{% endif %}
+
+<style>
+    .order-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+    .order-table th,
+    .order-table td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #ddd;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Spiritual Store{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <style>
+        :root {
+            /* Spiritual Theme Colors */
+            --color-primary: #FF9F1C;
+            /* Saffron/Orange */
+            --color-primary-light: #FFBF69;
+            --color-secondary: #FFFFFF;
+            /* White */
+            --color-accent: #2EC4B6;
+            /* Calm Teal/Turquoise */
+            --color-text-main: #2B2D42;
+            --color-text-muted: #8D99AE;
+            --color-bg-light: #F8F9FA;
+            --color-bg-warm: #FFFDF7;
+            /* Creamy white */
+
+            /* Typography */
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Outfit', sans-serif;
+
+            --spacing-unit: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg-warm);
+            color: var(--color-text-main);
+            line-height: 1.6;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: var(--font-heading);
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--color-secondary);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: var(--font-heading);
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        .nav-links a {
+            margin-left: 20px;
+            text-decoration: none;
+            color: var(--color-text-main);
+            font-weight: 400;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-primary);
+        }
+
+        /* Quote Widget */
+        .quote-widget {
+            background: var(--color-primary-light);
+            color: var(--color-text-main);
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid var(--color-primary);
+            margin-bottom: 20px;
+            font-family: var(--font-heading);
+            font-style: italic;
+        }
+
+        .quote-text {
+            font-size: 1.2rem;
+        }
+
+        .quote-author {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            opacity: 0.8;
+            font-family: var(--font-body);
+            font-style: normal;
+        }
+
+        /* Content */
+        main {
+            padding: 40px 0;
+            min-height: 60vh;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--color-text-main);
+            color: var(--color-secondary);
+            text-align: center;
+            padding: 40px 0;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <a href="/" class="logo">Spiritual Store</a>
+                <div class="nav-links">
+                    <a href="{% url 'home' %}">Home</a>
+                    {% if FEATURES.catalog %}<a href="{% url 'product_list' %}">Shop</a>{% endif %}
+                    {% if FEATURES.cart %}<a href="{% url 'cart_detail' %}">Cart</a>{% endif %}
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}">Profile</a>
+                    <a href="{% url 'logout' %}">Logout</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Register</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    {% if FEATURES.quotes and quote_of_the_day %}
+    <div class="quote-widget" id="daily-quote">
+        <div class="container">
+            <p class="quote-text">"{{ quote_of_the_day.text }}"</p>
+            <p class="quote-author">- {{ quote_of_the_day.author }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li{% if message.tags %} class="{{ message.tags }}" {% endif %}>{{ message }}</li>
+                {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% block content %}
+        <h1>Welcome to Spiritual Store</h1>
+        <p>Find peace and harmony.</p>
+        {% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-links" style="margin-bottom: 20px;">
+                {% if FEATURES.content %}
+                <a href="/pages/about-us/" style="color: white; margin: 0 10px; text-decoration: none;">About Us</a>
+                <a href="/pages/terms/" style="color: white; margin: 0 10px; text-decoration: none;">Terms &
+                    Conditions</a>
+                {% endif %}
+            </div>
+            <p>&copy; {% now "Y" %} Spiritual Store. All rights reserved.</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>

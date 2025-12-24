@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed{% endblock %}
+
+{% block content %}
+<div class="success-page">
+    <div class="icon">✨</div>
+    <h1>Order Confirmed!</h1>
+    <p>Thank you for shopping with us, {{ user.username }}.</p>
+    <p>Your order #{{ order.id }} has been placed successfully.</p>
+
+    <a href="{% url 'product_list' %}" class="btn-primary">Continue Shopping</a>
+</div>
+
+<style>
+    .success-page {
+        text-align: center;
+        padding: 50px 0;
+    }
+
+    .success-page .icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .success-page h1 {
+        color: var(--color-accent);
+    }
+
+    .success-page p {
+        margin-bottom: 10px;
+        color: var(--color-text-muted);
+    }
+
+    .success-page .btn-primary {
+        margin-top: 30px;
+        display: inline-block;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

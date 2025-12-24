@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Logged Out - Spiritual Store{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card success-card">
+        <div class="success-icon">👋</div>
+        <h1>You've Been Logged Out</h1>
+        <p>Thank you for visiting Spiritual Store. We hope to see you again soon!</p>
+        <div class="action-buttons">
+            <a href="{% url 'login' %}" class="btn-primary">Sign In Again</a>
+            <a href="{% url 'home' %}" class="btn-secondary">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .auth-page {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-bg-warm) 100%);
+        margin: -40px -20px;
+    }
+
+    .auth-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        padding: 50px 40px;
+        width: 100%;
+        max-width: 450px;
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+    }
+
+    .auth-card h1 {
+        color: var(--color-text-main);
+        margin-bottom: 15px;
+        font-size: 1.8rem;
+    }
+
+    .auth-card p {
+        color: var(--color-text-muted);
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .action-buttons .btn-primary,
+    .action-buttons .btn-secondary {
+        display: block;
+        padding: 14px 28px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .action-buttons .btn-secondary {
+        background: transparent;
+        color: var(--color-primary);
+        border: 2px solid var(--color-primary);
+    }
+
+    .action-buttons .btn-secondary:hover {
+        background: var(--color-primary);
+        color: white;
+    }
+</style>
+{% endblock %}

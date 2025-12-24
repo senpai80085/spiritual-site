@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Spiritual Store{% endblock %}
+
+{% block content %}
+<div class="product-detail-container">
+    <div class="product-image">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+        <div class="placeholder-img">{{ product.name|slice:":1" }}</div>
+        {% endif %}
+    </div>
+    <div class="product-info">
+        <h1>{{ product.name }}</h1>
+        <p class="category">{{ product.category.name }}</p>
+        <p class="price">₹{{ product.price }}</p>
+        <div class="description">
+            {{ product.description|linebreaks }}
+        </div>
+
+        <form action="{% url 'cart_add' product.id %}" method="post" class="add-to-cart-form">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}">
+            <button type="submit" class="btn-primary">Add to Spirit Cart</button>
+        </form>
+    </div>
+</div>
+
+<div class="reviews-section">
+    <h2>Reviews</h2>
+
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'add_review' product.id %}" class="review-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Rating</label>
+            <select name="rating">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Terrible</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Comment</label>
+            <textarea name="comment" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="btn-secondary">Submit Review</button>
+    </form>
+    {% else %}
+    <p><a href="{% url 'login' %}">Login</a> to leave a review.</p>
+    {% endif %}
+
+    <div class="review-list">
+        {% for review in product.reviews.all %}
+        <div class="review-card">
+            <div class="review-header">
+                <strong>{{ review.user.username }}</strong>
+                <span class="stars">★ {{ review.rating }}</span>
+            </div>
+            <p>{{ review.comment }}</p>
+        </div>
+        {% empty %}
+        <p>No reviews yet. Be the first to share your experience.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* ... existing styles ... */
+    .reviews-section {
+        margin-top: 60px;
+        border-top: 1px solid #eee;
+        padding-top: 40px;
+    }
+
+    .review-form {
+        max-width: 500px;
+        margin-bottom: 40px;
+        background: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .review-list {
+        display: grid;
+        gap: 20px;
+    }
+
+    .review-card {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        color: var(--color-primary);
+        font-weight: bold;
+    }
+</style>
+.product-detail-container {
+display: flex;
+gap: 40px;
+margin-top: 30px;
+}
+
+.product-image {
+flex: 1;
+}
+
+.product-image img,
+.placeholder-img {
+width: 100%;
+border-radius: 8px;
+background: #eee;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 5rem;
+height: 400px;
+object-fit: cover;
+}
+
+.product-info {
+flex: 1;
+}
+
+.product-info h1 {
+margin-bottom: 10px;
+}
+
+.product-info .category {
+color: var(--color-text-muted);
+margin-bottom: 20px;
+text-transform: uppercase;
+letter-spacing: 1px;
+font-size: 0.9rem;
+}
+
+.product-info .price {
+font-size: 2rem;
+color: var(--color-primary);
+margin-bottom: 20px;
+font-weight: bold;
+}
+
+.product-info .description {
+margin-bottom: 30px;
+line-height: 1.8;
+}
+
+.add-to-cart-form {
+display: flex;
+gap: 10px;
+}
+
+.add-to-cart-form input {
+padding: 10px;
+width: 60px;
+border: 1px solid #ddd;
+border-radius: 4px;
+text-align: center;
+}
+</style>
+{% endblock %}

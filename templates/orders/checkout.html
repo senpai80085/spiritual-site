@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Spiritual Store{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<div class="checkout-container">
+    <div class="checkout-summary">
+        <h2>Order Summary</h2>
+        <ul class="order-items">
+            {% for item in cart.get_items %}
+            <li>
+                <span class="item-name">{{ item.quantity }}x {{ item.product.name }}</span>
+                <span class="item-price">₹{{ item.total_price }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="summary-totals">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span>₹{{ subtotal|default:cart.get_total_price }}</span>
+            </div>
+            {% if discount_amount %}
+            <div class="summary-row discount">
+                <span>
+                    Discount
+                    {% if applied_coupon %}({{ applied_coupon.code }}){% endif %}
+                </span>
+                <span>-₹{{ discount_amount }}</span>
+            </div>
+            {% endif %}
+            <div class="summary-row total">
+                <span>Total</span>
+                <span>₹{{ final_total|default:cart.get_total_price }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-form">
+        <h2>Payment</h2>
+
+        {% if razorpay_order_id %}
+        <!-- Razorpay Live/Test Payment -->
+        <div class="payment-info">
+            <p>Click below to pay securely with Razorpay:</p>
+        </div>
+        <button id="razorpay-pay-btn" class="btn-primary btn-block">
+            Pay ₹{{ final_total|default:cart.get_total_price }}
+        </button>
+
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+        <script>
+            var options = {
+                "key": "{{ razorpay_key_id }}",
+                "amount": "{{ razorpay_amount }}",
+                "currency": "INR",
+                "name": "Spiritual Store",
+                "description": "Order Payment",
+                "order_id": "{{ razorpay_order_id }}",
+                "handler": function (response) {
+                    document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+                    document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+                    document.getElementById('razorpay_signature').value = response.razorpay_signature;
+                    document.getElementById('payment-form').submit();
+                },
+                "prefill": {
+                    "name": "{{ user.username }}",
+                    "email": "{{ user.email }}"
+                },
+                "theme": {
+                    "color": "#FF9F1C"
+                }
+            };
+
+            var rzp = new Razorpay(options);
+
+            document.getElementById('razorpay-pay-btn').onclick = function (e) {
+                e.preventDefault();
+                rzp.open();
+            };
+
+            rzp.on('payment.failed', function (response) {
+                alert('Payment failed: ' + response.error.description);
+            });
+        </script>
+
+        <form id="payment-form" method="post" style="display:none;">
+            {% csrf_token %}
+            <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+            <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+            <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+        </form>
+
+        {% else %}
+        <!-- Fallback for DummyProvider -->
+        <form method="post">
+            {% csrf_token %}
+            <div class="payment-info">
+                <p class="demo-note">Demo mode - no real payment will be processed.</p>
+            </div>
+            <button type="submit" class="btn-primary btn-block">
+                Pay & Place Order (₹{{ final_total|default:cart.get_total_price }})
+            </button>
+        </form>
+        {% endif %}
+
+        <div class="secure-badge">
+            <span>🔒</span> Secure checkout powered by Razorpay
+        </div>
+    </div>
+</div>
+
+<style>
+    .checkout-container {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 40px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 900px) {
+        .checkout-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .checkout-summary,
+    .checkout-form {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .checkout-summary h2,
+    .checkout-form h2 {
+        margin-bottom: 20px;
+        color: var(--color-text-main);
+    }
+
+    .order-items {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+
+    .order-items li {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .item-name {
+        color: var(--color-text-main);
+    }
+
+    .item-price {
+        font-weight: 500;
+    }
+
+    .summary-totals {
+        border-top: 2px solid #e5e7eb;
+        padding-top: 15px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+    }
+
+    .summary-row.discount {
+        color: #16a34a;
+    }
+
+    .summary-row.total {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--color-primary);
+        padding-top: 12px;
+        border-top: 1px solid #e5e7eb;
+        margin-top: 8px;
+    }
+
+    .payment-info {
+        margin-bottom: 20px;
+        color: var(--color-text-muted);
+    }
+
+    .demo-note {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+    }
+
+    .btn-block {
+        width: 100%;
+        padding: 16px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 10px;
+    }
+
+    .secure-badge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 20px;
+        padding: 12px;
+        background: #f0f9ff;
+        border-radius: 8px;
+        color: var(--color-text-muted);
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
