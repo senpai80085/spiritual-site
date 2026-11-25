@@ -40,6 +40,7 @@ if os.environ.get('DB_NAME') and os.environ.get('DB_HOST'):
         'CONN_MAX_AGE': 600,  # 10 minutes connection pooling
         'OPTIONS': {
             'connect_timeout': 10,
+            'sslmode': 'require',
         }
     }
 else:
